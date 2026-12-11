@@ -35,7 +35,9 @@ class MainActivity : AppCompatActivity() {
                 val cleanPath = if (path.isEmpty() || path == "/") "index.html" else path.trimStart('/')
                 try {
                     val stream = assets.open(cleanPath)
-                    WebResourceResponse(getMimeType(cleanPath), "UTF-8", stream)
+                    val mime = getMimeType(cleanPath)
+                    val enc = if (mime.startsWith("text/") || mime == "application/javascript" || mime == "application/json") "UTF-8" else null
+                    WebResourceResponse(mime, enc, stream)
                 } catch (e: Exception) {
                     if (!cleanPath.contains(".")) {
                         try {

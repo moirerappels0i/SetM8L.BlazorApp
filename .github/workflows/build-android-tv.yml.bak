@@ -1,0 +1,52 @@
+name: Build Android TV APK
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Blazor WebAssembly
+        run: dotnet publish SetCardGame.BlazorApp.csproj -c Release -o publish_out
+
+      - name: Copy Blazor wwwroot to Android assets
+        run: |
+          rm -rf android-tv/app/src/main/assets/*
+          cp -r publish_out/wwwroot/* android-tv/app/src/main/assets/
+          sed -i 's|<base href="/SetM8L.BlazorApp/"|<base href="/"|g' android-tv/app/src/main/assets/index.html
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: android-tv
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload Android TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SetM8L-AndroidTV-debug.apk
+          path: android-tv/app/build/outputs/apk/debug/app-debug.apk
