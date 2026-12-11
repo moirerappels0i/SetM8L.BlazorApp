@@ -23,8 +23,9 @@ jobs:
 
       - name: Copy Blazor wwwroot to Android assets
         run: |
+          mkdir -p android-tv/app/src/main/assets
           rm -rf android-tv/app/src/main/assets/*
-          cp -r publish_out/wwwroot/* android-tv/app/src/main/assets/
+          cp -a publish_out/wwwroot/. android-tv/app/src/main/assets/
           sed -i 's|<base href="/SetM8L.BlazorApp/"|<base href="/"|g' android-tv/app/src/main/assets/index.html
 
       - name: Setup Java 17
